@@ -1,4 +1,7 @@
-/.idea
-/__pycache__
-japInput.pyc
-ui_japInput.pyc
+# ---- .NET ----
+bin/
+obj/
+publish/
+*.user
+*.suo
+.vs/

@@ -1,0 +1,176 @@
+<Window x:Class="JapInput.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Jap Input"
+        Width="382"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="True"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Yu Gothic UI, Microsoft YaHei UI, Segoe UI"
+        Foreground="Black"
+        PreviewMouseLeftButtonDown="OnWindowMouseDown">
+
+    <Window.Resources>
+        <!-- 无边框小按钮 -->
+        <Style x:Key="CaptionButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="25" />
+            <Setter Property="Height" Value="25" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg"
+                                Background="{StaticResource AccentLightBrush}"
+                                CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentBrush}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentDarkBrush}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 提示条目: 与原 QListWidget 的 100x50 行高一致 -->
+        <Style x:Key="HintItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Height" Value="50" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentPaleBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentFaintBrush}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="10,8,10,8">
+
+        <!-- 标题栏: 空白处可拖动窗口 -->
+        <Grid Height="34">
+            <TextBlock Text="Jap Input"
+                       VerticalAlignment="Center"
+                       Margin="6,0,0,0"
+                       FontSize="12"
+                       Opacity="0.55" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="BtnPin"
+                        Style="{StaticResource CaptionButtonStyle}"
+                        Content="⊙"
+                        ToolTip="窗口置顶: 开"
+                        Click="OnTogglePinClick" />
+                <Button x:Name="BtnType"
+                        Style="{StaticResource CaptionButtonStyle}"
+                        Content="ア"
+                        ToolTip="切换最终输出: 平假名 / 片假名"
+                        Click="OnToggleTypeClick" />
+                <Button x:Name="BtnMin"
+                        Style="{StaticResource CaptionButtonStyle}"
+                        Content="－"
+                        ToolTip="最小化"
+                        Click="OnMinimizeClick" />
+                <Button x:Name="BtnClose"
+                        Style="{StaticResource CaptionButtonStyle}"
+                        Content="×"
+                        ToolTip="关闭"
+                        Click="OnCloseClick" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 输入框 -->
+        <Border x:Name="InputBorder"
+                Height="41"
+                Margin="0,4,0,0"
+                CornerRadius="20"
+                BorderThickness="3"
+                Background="White">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrushNormal}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsKeyboardFocusWithin, ElementName=InputBox}" Value="True">
+                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid>
+                <TextBlock x:Name="Placeholder"
+                           Text="输入罗马音, 例如 ka / kya / nn"
+                           Margin="13,0,0,0"
+                           VerticalAlignment="Center"
+                           FontSize="14"
+                           Opacity="0.35"
+                           IsHitTestVisible="False" />
+
+                <TextBox x:Name="InputBox"
+                         Margin="10,0,8,0"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         MaxLength="20"
+                         FontSize="18"
+                         FontWeight="Bold"
+                         VerticalContentAlignment="Center"
+                         TextChanged="OnInputTextChanged"
+                         PreviewKeyDown="OnInputPreviewKeyDown" />
+            </Grid>
+        </Border>
+
+        <!-- 提示列表 -->
+        <ListBox x:Name="HintList"
+                 Margin="15,6,15,0"
+                 Visibility="Collapsed"
+                 Background="White"
+                 BorderThickness="0"
+                 ItemContainerStyle="{StaticResource HintItemStyle}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                 MouseLeftButtonUp="OnHintClicked"
+                 PreviewKeyDown="OnHintPreviewKeyDown"
+                 LostKeyboardFocus="OnHintLostFocus">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+            <ListBox.Effect>
+                <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.18" Color="Black" />
+            </ListBox.Effect>
+        </ListBox>
+
+    </StackPanel>
+</Window>
